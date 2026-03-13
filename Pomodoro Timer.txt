@@ -1,0 +1,286 @@
+Pomodoro Timer<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pomodoro Timer</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial, sans-serif;
+
+background:url("https://images.unsplash.com/photo-1506784365847-bbad939e9335")
+no-repeat center center/cover;
+
+display:flex;
+justify-content:center;
+align-items:center;
+min-height:100vh;
+}
+
+/* Glass container */
+
+.container{
+width:380px;
+padding:30px;
+border-radius:15px;
+
+background:rgba(255,255,255,0.15);
+backdrop-filter:blur(10px);
+
+box-shadow:0 8px 25px rgba(0,0,0,0.3);
+text-align:center;
+color:white;
+}
+
+/* Heading */
+
+h1{
+margin-bottom:20px;
+}
+
+/* Mode text */
+
+.mode{
+font-size:20px;
+font-weight:bold;
+margin-bottom:15px;
+}
+
+/* Timer */
+
+.timer{
+font-size:55px;
+font-weight:bold;
+margin:20px 0;
+}
+
+/* Session counter */
+
+.sessions{
+margin:15px 0;
+font-size:18px;
+}
+
+/* Inputs */
+
+.time-settings{
+margin:20px 0;
+text-align:left;
+}
+
+.time-settings label{
+display:block;
+margin-top:8px;
+font-size:14px;
+}
+
+.time-settings input{
+width:95%;
+padding:8px;
+border:none;
+border-radius:5px;
+margin-top:4px;
+}
+
+/* Buttons */
+
+button{
+padding:10px 16px;
+margin:5px;
+border:none;
+border-radius:8px;
+background:#ff5252;
+color:white;
+cursor:pointer;
+font-size:15px;
+transition:0.3s;
+}
+
+button:hover{
+background:#ff1744;
+transform:scale(1.05);
+}
+
+/* Mode buttons */
+
+.modes button:nth-child(1){
+background:#4CAF50;
+}
+
+.modes button:nth-child(2){
+background:#ff9800;
+}
+
+.modes button:nth-child(3){
+background:#2196F3;
+}
+
+.set-btn{
+background:#673ab7;
+width:100%;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Pomodoro Timer</h1>
+
+<div class="mode" id="mode">Focus Session</div>
+
+<div class="timer" id="timer">25:00</div>
+
+<div class="sessions">
+Completed Sessions: <span id="sessionCount">0</span>
+</div>
+
+<div class="time-settings">
+
+<label>Focus Time (minutes)</label>
+<input type="number" id="focusTime" value="25">
+
+<label>Short Break (minutes)</label>
+<input type="number" id="shortBreakTime" value="5">
+
+<label>Long Break (minutes)</label>
+<input type="number" id="longBreakTime" value="15">
+
+<button class="set-btn" onclick="setCustomTimes()">Set Time</button>
+
+</div>
+
+<div class="modes">
+<button onclick="setMode('focus')">Focus</button>
+<button onclick="setMode('shortBreak')">Short Break</button>
+<button onclick="setMode('longBreak')">Long Break</button>
+</div>
+
+<div class="controls">
+<button onclick="startTimer()">Start</button>
+<button onclick="pauseTimer()">Pause</button>
+<button onclick="resetTimer()">Reset</button>
+</div>
+
+</div>
+
+<script>
+
+let durations={
+focus:25*60,
+shortBreak:5*60,
+longBreak:15*60
+};
+
+let currentMode="focus";
+let timeLeft=durations[currentMode];
+let timerInterval=null;
+let sessionCount=0;
+
+const timerDisplay=document.getElementById("timer");
+const modeDisplay=document.getElementById("mode");
+const sessionDisplay=document.getElementById("sessionCount");
+
+function updateDisplay(){
+let minutes=Math.floor(timeLeft/60);
+let seconds=timeLeft%60;
+
+timerDisplay.textContent=
+String(minutes).padStart(2,"0")+":"+
+String(seconds).padStart(2,"0");
+}
+
+function setMode(mode){
+
+pauseTimer();
+
+currentMode=mode;
+timeLeft=durations[mode];
+
+if(mode==="focus") modeDisplay.textContent="Focus Session";
+if(mode==="shortBreak") modeDisplay.textContent="Short Break";
+if(mode==="longBreak") modeDisplay.textContent="Long Break";
+
+updateDisplay();
+}
+
+function setCustomTimes(){
+
+let focus=parseInt(document.getElementById("focusTime").value);
+let shortBreak=parseInt(document.getElementById("shortBreakTime").value);
+let longBreak=parseInt(document.getElementById("longBreakTime").value);
+
+if(focus<=0||shortBreak<=0||longBreak<=0){
+alert("Enter valid time values");
+return;
+}
+
+durations.focus=focus*60;
+durations.shortBreak=shortBreak*60;
+durations.longBreak=longBreak*60;
+
+setMode(currentMode);
+
+alert("Timer updated successfully");
+
+}
+
+function startTimer(){
+
+if(timerInterval) return;
+
+timerInterval=setInterval(()=>{
+
+timeLeft--;
+updateDisplay();
+
+if(timeLeft<=0){
+
+clearInterval(timerInterval);
+timerInterval=null;
+
+alert("Session completed!");
+
+if(currentMode==="focus"){
+
+sessionCount++;
+sessionDisplay.textContent=sessionCount;
+
+if(sessionCount%4===0){
+setMode("longBreak");
+}else{
+setMode("shortBreak");
+}
+
+}else{
+setMode("focus");
+}
+
+}
+
+},1000);
+
+}
+
+function pauseTimer(){
+clearInterval(timerInterval);
+timerInterval=null;
+}
+
+function resetTimer(){
+pauseTimer();
+timeLeft=durations[currentMode];
+updateDisplay();
+}
+
+updateDisplay();
+
+</script>
+
+</body>
+</html>
